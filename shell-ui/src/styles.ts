@@ -1,0 +1,29 @@
+import { CSS_ROOT_VARIABLES, COMMON_SIZES, COMMON_VARIANTS } from './constants';
+import CreateStyle, { type T_SingleArg } from './utils/СreateStyle';
+
+new CreateStyle()
+    .registerImport(
+        'https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@100..800&display=swap',
+    )
+    .addCssVariable(...Object.entries(CSS_ROOT_VARIABLES))
+    .addSelectors('body', {
+        'background-color': 'var(--background-color)',
+        'font-family': 'var(--font-family)',
+    })
+    .addSelectors('.container', {
+        width: '90%',
+        'max-width': '1200px',
+        margin: '0 auto',
+    })
+    .addSelectors(
+        ...COMMON_VARIANTS.map<T_SingleArg>((variant) => [
+            `.text--${variant}`,
+            { color: `var(--text-color-${variant})` },
+        ]),
+    )
+    .addSelectors(
+        ...COMMON_SIZES.map<T_SingleArg>((size) => [
+            `.text--${size}`,
+            { 'font-size': `var(--font-size-${size})` },
+        ]),
+    );
