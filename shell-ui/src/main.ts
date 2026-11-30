@@ -1,13 +1,23 @@
 import '@portfolio/core-styles/utility/index.scss';
 import './styles';
 import './cmpRegistry';
+import CreateElement from './utils/CreateElement';
 
-document.body.classList.add('body');
-const text = document.createElement('text-element');
-text.setAttribute('as', 'p');
-text.setAttribute('text', '123');
-text.setAttribute('size', 'md');
-text.setAttribute('variant', 'primary');
-text.setAttribute('bold', 'false');
+const element = new CreateElement('div').setClassNames('container').content([
+    new CreateElement('text-element').setAttribute({ as: 'p', size: 'md', text: 'Hello World' }),
+    new CreateElement('div').content([
+        new CreateElement('text-element').setAttribute({
+            as: 'p',
+            size: 'md',
+            text: 'Nested Hello World',
+        }),
+        new CreateElement('text-element').setAttribute({
+            as: 'p',
+            size: 'xl',
+            variant: 'secondary',
+            text: 'Another Nested Hello World',
+        }),
+    ]),
+]);
 
-document.body.appendChild(text);
+document.body.appendChild(element.elementNode);
