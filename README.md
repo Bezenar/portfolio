@@ -2,8 +2,8 @@
 
 A personal project for experimenting with microfrontends. The repository is
 an npm workspaces monorepo: a Fastify server proxies Vite applications in
-development and serves their built files in production. Shared configuration
-and styles live in separate packages.
+development and serves their built files in production. Shared configuration,
+styles, and framework-independent utilities live in separate packages.
 
 ## Project structure
 
@@ -14,6 +14,7 @@ and styles live in separate packages.
 | [`mfe/react-rick-and-morty/`](./mfe/react-rick-and-morty/) | Example React application                            |
 | [`packages/core/`](./packages/core/)                       | Shared configuration, service discovery, and logging |
 | [`packages/core-styles/`](./packages/core-styles/)         | Shared Sass utilities                                |
+| [`packages/utilities/`](./packages/utilities/)             | Framework-independent TypeScript utilities           |
 | [`scripts/start-dev.ts`](./scripts/start-dev.ts)           | Development server and MFE launcher                  |
 | [`scripts/build-prod.ts`](./scripts/build-prod.ts)         | Production build and static file preparation         |
 | [`docker/`](./docker/)                                     | Docker development and production configurations     |
@@ -292,6 +293,47 @@ To type-check the shell separately, run:
 npm run typecheck --workspace @portfolio/shell-ui
 ```
 
+### Shared TypeScript utilities
+
+`@portfolio/utilities` can be used by any workspace without a frontend or
+backend framework. Add `"@portfolio/utilities": "1.0.0"` to the consuming
+workspace's dependencies and update the lockfile. Build the package once before
+type-checking consumers: `npm run build --workspace @portfolio/utilities`.
+Production builds also build it before the other packages and applications.
+
+```ts
+import { TypeGuard } from '@portfolio/utilities';
+
+const value: unknown = 42;
+if (TypeGuard.isNumber(value)) {
+    console.log(value.toFixed(2));
+}
+```
+
+Utilities can also be imported by their case-sensitive folder name through
+the wildcard subpath export:
+
+```ts
+import TypeGuard from '@portfolio/utilities/TypeGuard';
+// Alternatively: import { TypeGuard } from '@portfolio/utilities/TypeGuard';
+```
+
+The `@portfolio/utilities/Typeguard` spelling is also supported.
+
+`isString`, `isNumber`, `isBoolean`, `isObject`, `isArray`, `isNull`, and
+`isUndefined` are static type guards. `isNumber` accepts only finite numbers.
+`isObject` accepts non-null objects, including empty objects and class
+instances, but excludes arrays. `isArray` narrows to a readonly array of
+unknown elements. The number and object guards use narrowed types that retain
+other numbers and arrays in their respective false branches.
+`isNullish` accepts only `null` and `undefined`; `isEmptyArray` checks for
+zero length. `isEmptyObject` checks non-array objects for the absence of own
+enumerable string-keyed properties, ignoring symbols and non-enumerable keys.
+
+The package exports its TypeScript source under the `development` condition
+and compiled JavaScript and declarations otherwise, like `@portfolio/core`.
+Rebuild it after source changes when consuming its production exports.
+
 ## Development routes
 
 | URL through the server       | Purpose                |
@@ -389,7 +431,7 @@ Use different host ports if running both at the same time. The `down` scripts
 remove their project's containers and network, but not images or volumes.
 
 The multi-stage image builds the applications separately from the runtime
-image. The runtime contains the compiled server and core package, public
+image. The runtime contains the compiled server and shared TypeScript packages, public
 files, and production dependencies; it runs as a non-root user. Docker checks
 the `/health` endpoint to report container health. Source changes require
 rebuilding the image.
@@ -403,7 +445,7 @@ npm run build
 npm start
 ```
 
-The build compiles `@portfolio/core` and the server, builds `shell-ui` and
+The build compiles `@portfolio/utilities`, `@portfolio/core`, and the server, builds `shell-ui` and
 every application in `mfe/`, and copies their output into `server/public`.
 Shell files are at the public root; other applications are under
 `mfe/<directory-name>/`. The `mfe` directory name is reserved in the shell

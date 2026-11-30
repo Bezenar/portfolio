@@ -5,6 +5,7 @@
         "moduleResolution": "NodeNext",
         "types": ["node"],
         "noEmit": true,
+        "allowImportingTsExtensions": true,
         "rootDir": "..",
         "customConditions": ["development"]
     },
