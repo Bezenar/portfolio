@@ -1,24 +1,25 @@
 import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest';
-import BaseComponent, { type AttributeChangeHandler } from './index';
+import type { T_AttributeChangeHandler } from '../../types';
+import BaseComponent from './index';
 
 const handleText = vi.fn((_element: Element, _previous: string | null, _next: string | null) => {});
-const handlers: ReadonlyMap<'text' | 'other', AttributeChangeHandler> = new Map([
+const handlers: ReadonlyMap<'text' | 'other', T_AttributeChangeHandler> = new Map([
     ['text', handleText],
 ]);
 
 class WithoutObservedAttributes extends BaseComponent({ observed: [], notObserved: ['text'] }) {
-    protected attributeHandlers = new Map<never, AttributeChangeHandler>();
+    protected attributeHandlers = new Map<never, T_AttributeChangeHandler>();
 }
 
 class WithObservedAttributes extends BaseComponent({ observed: ['text', 'size'] }) {
-    protected attributeHandlers = new Map<'text' | 'size', AttributeChangeHandler>();
+    protected attributeHandlers = new Map<'text' | 'size', T_AttributeChangeHandler>();
 }
 
 class WithAdditionalAttributes extends BaseComponent({
     observed: ['text', 'size'],
     notObserved: ['as'],
 }) {
-    protected attributeHandlers = new Map<'text' | 'size', AttributeChangeHandler>();
+    protected attributeHandlers = new Map<'text' | 'size', T_AttributeChangeHandler>();
 }
 
 class WithAttributeHandlers extends BaseComponent({ observed: ['text', 'other'] }) {
@@ -26,7 +27,7 @@ class WithAttributeHandlers extends BaseComponent({ observed: ['text', 'other'] 
 }
 
 class WithNoAttributes extends BaseComponent({ observed: [] }) {
-    protected attributeHandlers = new Map<never, AttributeChangeHandler>();
+    protected attributeHandlers = new Map<never, T_AttributeChangeHandler>();
 }
 
 class InvalidOverriddenAllAttributes extends WithNoAttributes {}

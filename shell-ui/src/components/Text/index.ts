@@ -21,13 +21,19 @@ export default class TextElement extends BaseComponent({
         [
             'size',
             (element, previous, next) => {
-                this.modifierUtils.updateModifier(element, 'text--', previous, next, 'md');
+                this.modifierUtils.updateModifierClass(element, 'text--', previous, next, 'md');
             },
         ],
         [
             'variant',
             (element, previous, next) => {
-                this.modifierUtils.updateModifier(element, 'text--', previous, next, 'primary');
+                this.modifierUtils.updateModifierClass(
+                    element,
+                    'text--',
+                    previous,
+                    next,
+                    'primary',
+                );
             },
         ],
         [
@@ -48,8 +54,14 @@ export default class TextElement extends BaseComponent({
 
         const element = document.createElement(as ?? 'p');
         element.textContent = text ?? '';
-        this.modifierUtils.updateModifier(element, 'text--', null, size ?? 'md', 'md');
-        this.modifierUtils.updateModifier(element, 'text--', null, variant ?? 'primary', 'primary');
+        this.modifierUtils.updateModifierClass(element, 'text--', null, size ?? 'md', 'md');
+        this.modifierUtils.updateModifierClass(
+            element,
+            'text--',
+            null,
+            variant ?? 'primary',
+            'primary',
+        );
         this.modifierUtils.updateBooleanClasses(
             element,
             bold === 'true',

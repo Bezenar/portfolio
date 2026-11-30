@@ -2,7 +2,7 @@
  * @description Updates attribute-based and boolean modifier classes on DOM elements.
  *
  * @example
- * new ModifierUtils().updateModifier(element, 'text--', 'md', 'lg', 'md');
+ * new ModifierUtils().updateModifierClass(element, 'text--', 'md', 'lg', 'md');
  */
 export default class ModifierUtils {
     /**
@@ -15,9 +15,9 @@ export default class ModifierUtils {
      * @param fallback - The modifier used when an attribute value is null.
      *
      * @example
-     * new ModifierUtils().updateModifier(element, 'text--', 'md', 'lg', 'md');
+     * new ModifierUtils().updateModifierClass(element, 'text--', 'md', 'lg', 'md');
      */
-    updateModifier(
+    updateModifierClass(
         element: Element,
         prefix: string,
         previous: string | null,

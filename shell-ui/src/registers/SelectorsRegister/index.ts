@@ -11,10 +11,10 @@ export type T_Args = T_SingleArg | T_SingleArg[];
  * is required.
  *
  * @example
- * new CreateStyle().addSelectors('.card', { color: 'red' });
+ * new SelectorsRegister().addSelectors('.card', { color: 'red' });
  *
  * @example
- * new CreateStyle()
+ * new SelectorsRegister()
  *     .registerImport('/fonts.css')
  *     .addCssVariable('--accent', 'red')
  *     .addSelectors(
@@ -22,7 +22,7 @@ export type T_Args = T_SingleArg | T_SingleArg[];
  *         ['.title', { 'font-size': '16px' }],
  *     );
  */
-export default class CreateStyle {
+export default class SelectorsRegister {
     private styleTag: HTMLStyleElement;
     private addedStyles: Set<string> = new Set();
     private addedCssVariables: Set<string> = new Set();
@@ -32,7 +32,7 @@ export default class CreateStyle {
      * @description Creates a style element and appends it to the document head.
      *
      * @example
-     * new CreateStyle();
+     * new SelectorsRegister();
      */
     constructor() {
         this.styleTag = document.createElement('style');
@@ -51,10 +51,10 @@ export default class CreateStyle {
      * @returns This instance for chaining.
      *
      * @example
-     * new CreateStyle().addCssVariable('--accent', 'red');
+     * new SelectorsRegister().addCssVariable('--accent', 'red');
      *
      * @example
-     * new CreateStyle().addCssVariable(['--accent', 'red'], ['--spacing', '8px']);
+     * new SelectorsRegister().addCssVariable(['--accent', 'red'], ['--spacing', '8px']);
      */
     public addCssVariable(
         ...args: [name: string, value: string] | [name: string, value: string][]
@@ -85,7 +85,7 @@ export default class CreateStyle {
      * @returns This instance for chaining.
      *
      * @example
-     * new CreateStyle().registerImport('/fonts.css');
+     * new SelectorsRegister().registerImport('/fonts.css');
      */
     public registerImport(url: string) {
         if (this.registeredImports.has(url)) return this;
@@ -103,10 +103,10 @@ export default class CreateStyle {
      * @returns This instance for chaining.
      *
      * @example
-     * new CreateStyle().addSelectors('.card', { color: 'red' });
+     * new SelectorsRegister().addSelectors('.card', { color: 'red' });
      *
      * @example
-     * new CreateStyle().addSelectors(['.card', { color: 'red' }], ['.title', { color: 'blue' }]);
+     * new SelectorsRegister().addSelectors(['.card', { color: 'red' }], ['.title', { color: 'blue' }]);
      */
     public addSelectors(...args: T_Args) {
         this.createSelectors(...args);

@@ -1,3 +1,4 @@
+import ComponentRegister from './registers/ComponentRegister';
 import TextElement from './components/Text';
 
-customElements.define('text-element', TextElement);
+new ComponentRegister().registerComponent('text-element', TextElement);

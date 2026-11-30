@@ -90,7 +90,8 @@ component:
 For example, create `shell-ui/src/components/Example/index.ts`:
 
 ```ts
-import BaseComponent, { type AttributeChangeHandler } from '../../utils/BaseComponent';
+import type { T_AttributeChangeHandler } from '../../types';
+import BaseComponent from '../../utils/BaseComponent';
 
 const OBSERVED_ATTRIBUTES = ['label', 'size', 'emphasized'] as const;
 
@@ -100,7 +101,7 @@ export default class ExampleElement extends BaseComponent({
 }) {
     protected attributeHandlers: ReadonlyMap<
         (typeof OBSERVED_ATTRIBUTES)[number],
-        AttributeChangeHandler
+        T_AttributeChangeHandler
     > = new Map([
         [
             'label',
@@ -111,7 +112,7 @@ export default class ExampleElement extends BaseComponent({
         [
             'size',
             (element, previous, next) => {
-                this.modifierUtils.updateModifier(element, 'example--', previous, next, 'md');
+                this.modifierUtils.updateModifierClass(element, 'example--', previous, next, 'md');
             },
         ],
         [
@@ -132,7 +133,7 @@ export default class ExampleElement extends BaseComponent({
         const element = document.createElement(as ?? 'span');
 
         element.textContent = label ?? '';
-        this.modifierUtils.updateModifier(element, 'example--', null, size, 'md');
+        this.modifierUtils.updateModifierClass(element, 'example--', null, size, 'md');
         this.modifierUtils.updateBooleanClasses(
             element,
             emphasized === 'true',
@@ -145,12 +146,16 @@ export default class ExampleElement extends BaseComponent({
 }
 ```
 
-Add it to `shell-ui/src/cmpRegistry.ts`:
+Add it to `shell-ui/src/cmpRegistry.ts`, keeping the existing text component:
 
 ```ts
+import ComponentRegister from './registers/ComponentRegister';
+import TextElement from './components/Text';
 import ExampleElement from './components/Example';
 
-customElements.define('example-element', ExampleElement);
+new ComponentRegister()
+    .registerComponent('text-element', TextElement)
+    .registerComponent('example-element', ExampleElement);
 ```
 
 Then use it in HTML or create it from JavaScript:
@@ -180,7 +185,7 @@ before that child exists are ignored by handlers, so `connectedCallback` must
 apply the current values itself. The example replaces any existing child
 content when it connects.
 
-`modifierUtils.updateModifier` removes the previous prefixed class and adds
+`modifierUtils.updateModifierClass` removes the previous prefixed class and adds
 the next one; `null` values use the supplied fallback. For example, changing
 `size` from `md` to `lg` replaces `example--md` with `example--lg`.
 `updateBooleanClasses` selects one of two classes. These helpers only manage
@@ -308,13 +313,13 @@ a limit of 200 requests per minute, and the `Content-Security-Policy` and
 
 ### Metadata fields
 
-| Field       | Type   | Purpose                                                                                                                                                   |
-| ----------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `title`     | string | Human-readable application name, intended for display in the shell. Currently only stored in the manifest.                                                |
-| `route`     | string | Intended route within the shell, for example `/example`. Shell navigation is not implemented yet; this field is currently only stored in the manifest.    |
-| `framework` | string | Identifies the application's framework or tooling, for example `react` or `vite`. Currently only stored in the manifest.                                  |
-| `src`       | string | Browser-accessible application URL, intended for use by the shell. Currently only stored in the manifest; the shell iframe uses a hard-coded URL instead. |
-| `devPort`   | number | Integer port from 1 to 65535 for the application's development server. The proxy uses it to forward requests, and it must be unique among applications.   |
+| Field       | Type   | Purpose                                                                                                                                                 |
+| ----------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `title`     | string | Human-readable application name, intended for display in the shell. Currently only stored in the manifest.                                              |
+| `route`     | string | Intended route within the shell, for example `/example`. Shell navigation is not implemented yet; this field is currently only stored in the manifest.  |
+| `framework` | string | Identifies the application's framework or tooling, for example `react` or `vite`. Currently only stored in the manifest.                                |
+| `src`       | string | Browser-accessible application URL, intended for use by the shell. Currently only stored in the manifest.                                               |
+| `devPort`   | number | Integer port from 1 to 65535 for the application's development server. The proxy uses it to forward requests, and it must be unique among applications. |
 
 For example, the shell could eventually use `route` to select an application
 and `src` to load it in an iframe. The proxy itself builds the URL path from

@@ -1,7 +1,7 @@
 import { CSS_ROOT_VARIABLES, COMMON_SIZES, COMMON_VARIANTS } from './constants';
-import CreateStyle, { type T_SingleArg } from './utils/СreateStyle';
+import SelectorsRegister, { type T_SingleArg } from './registers/SelectorsRegister';
 
-new CreateStyle()
+new SelectorsRegister()
     .registerImport(
         'https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@100..800&display=swap',
     )

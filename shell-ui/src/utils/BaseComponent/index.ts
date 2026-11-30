@@ -1,4 +1,4 @@
-import ModifierUtils from '../classModifiers';
+import ModifierUtils from '../ModifierUtils';
 import type { T_AttributeChangeHandler } from '../../types';
 
 /**

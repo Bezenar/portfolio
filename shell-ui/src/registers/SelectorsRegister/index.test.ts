@@ -1,22 +1,22 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import CreateStyle from './index';
+import SelectorsRegister from './index';
 
 afterEach(() => {
     document.head.querySelectorAll('style').forEach((style) => style.remove());
     document.body.replaceChildren();
 });
 
-describe('CreateStyle', () => {
+describe('SelectorsRegister', () => {
     describe('style element', () => {
         it('creates a style element in the document head', () => {
-            new CreateStyle();
+            new SelectorsRegister();
 
             expect(document.head.querySelectorAll('style')).toHaveLength(1);
         });
 
         it('creates a separate style element for each instance', () => {
-            new CreateStyle();
-            new CreateStyle();
+            new SelectorsRegister();
+            new SelectorsRegister();
 
             expect(document.head.querySelectorAll('style')).toHaveLength(2);
         });
@@ -24,7 +24,7 @@ describe('CreateStyle', () => {
 
     describe('addCssVariable', () => {
         it('uses the supplied name for a single variable', () => {
-            new CreateStyle().addCssVariable('--accent', 'red');
+            new SelectorsRegister().addCssVariable('--accent', 'red');
 
             expect(document.head.querySelector('style')?.textContent).toBe(
                 ':root { --accent: red; }',
@@ -32,7 +32,7 @@ describe('CreateStyle', () => {
         });
 
         it('does not add a prefix to a single name', () => {
-            new CreateStyle().addCssVariable('accent', 'red');
+            new SelectorsRegister().addCssVariable('accent', 'red');
 
             expect(document.head.querySelector('style')?.textContent).toBe(
                 ':root { accent: red; }',
@@ -40,7 +40,7 @@ describe('CreateStyle', () => {
         });
 
         it('uses the supplied names for multiple variables', () => {
-            new CreateStyle().addCssVariable(['--accent', 'red'], ['--spacing', '8px']);
+            new SelectorsRegister().addCssVariable(['--accent', 'red'], ['--spacing', '8px']);
 
             expect(document.head.querySelector('style')?.textContent).toBe(
                 ':root { --accent: red; --spacing: 8px; }',
@@ -48,7 +48,7 @@ describe('CreateStyle', () => {
         });
 
         it('adds an empty root rule when no variables are provided', () => {
-            new CreateStyle().addCssVariable();
+            new SelectorsRegister().addCssVariable();
 
             expect(document.head.querySelector('style')?.textContent).toBe(':root { }');
         });
@@ -56,16 +56,16 @@ describe('CreateStyle', () => {
         it.each([
             [
                 'single then multiple',
-                (styles: CreateStyle) =>
+                (styles: SelectorsRegister) =>
                     styles.addCssVariable('--accent', 'red').addCssVariable(['--accent', 'red']),
             ],
             [
                 'multiple then single',
-                (styles: CreateStyle) =>
+                (styles: SelectorsRegister) =>
                     styles.addCssVariable(['--accent', 'red']).addCssVariable('--accent', 'red'),
             ],
         ])('skips repeated pairs across call forms: %s', (_name, invoke) => {
-            invoke(new CreateStyle());
+            invoke(new SelectorsRegister());
 
             expect(document.head.querySelector('style')?.textContent).toBe(
                 ':root { --accent: red; }',
@@ -73,7 +73,7 @@ describe('CreateStyle', () => {
         });
 
         it('adds only new pairs from a batch, including duplicates within the batch', () => {
-            new CreateStyle()
+            new SelectorsRegister()
                 .addCssVariable('--accent', 'red')
                 .addCssVariable(
                     ['--accent', 'red'],
@@ -88,7 +88,7 @@ describe('CreateStyle', () => {
         });
 
         it('skips a previously added pair even after the variable value changes', () => {
-            new CreateStyle()
+            new SelectorsRegister()
                 .addCssVariable('--accent', 'red')
                 .addCssVariable('--accent', 'blue')
                 .addCssVariable('--accent', 'red');
@@ -99,8 +99,8 @@ describe('CreateStyle', () => {
         });
 
         it('caches variables independently across instances', () => {
-            new CreateStyle().addCssVariable('--accent', 'red');
-            new CreateStyle().addCssVariable('--accent', 'red');
+            new SelectorsRegister().addCssVariable('--accent', 'red');
+            new SelectorsRegister().addCssVariable('--accent', 'red');
 
             expect(
                 [...document.head.querySelectorAll('style')].map((style) => style.textContent),
@@ -110,7 +110,7 @@ describe('CreateStyle', () => {
 
     describe('registerImport', () => {
         it('appends an import rule with the provided URL', () => {
-            new CreateStyle().registerImport('/fonts.css');
+            new SelectorsRegister().registerImport('/fonts.css');
 
             expect(document.head.querySelector('style')?.textContent).toBe(
                 "@import url('/fonts.css');",
@@ -118,7 +118,7 @@ describe('CreateStyle', () => {
         });
 
         it('skips repeated URLs while retaining distinct imports', () => {
-            new CreateStyle()
+            new SelectorsRegister()
                 .registerImport('/fonts.css')
                 .registerImport('/other.css')
                 .registerImport('/fonts.css');
@@ -129,8 +129,8 @@ describe('CreateStyle', () => {
         });
 
         it('caches imports independently across instances', () => {
-            new CreateStyle().registerImport('/fonts.css');
-            new CreateStyle().registerImport('/fonts.css');
+            new SelectorsRegister().registerImport('/fonts.css');
+            new SelectorsRegister().registerImport('/fonts.css');
 
             expect(
                 [...document.head.querySelectorAll('style')].map((style) => style.textContent),
@@ -140,7 +140,10 @@ describe('CreateStyle', () => {
 
     describe('addSelectors', () => {
         it('applies a single selector with multiple properties', () => {
-            new CreateStyle().addSelectors('.card', { color: 'red', 'background-color': 'blue' });
+            new SelectorsRegister().addSelectors('.card', {
+                color: 'red',
+                'background-color': 'blue',
+            });
 
             expect(document.head.querySelector('style')?.textContent).toBe(
                 '.card { color: red; background-color: blue; }',
@@ -148,7 +151,7 @@ describe('CreateStyle', () => {
         });
 
         it('adds multiple selectors', () => {
-            new CreateStyle().addSelectors(
+            new SelectorsRegister().addSelectors(
                 ['.first', { color: 'red' }],
                 ['.second', { color: 'blue' }],
             );
@@ -163,7 +166,7 @@ describe('CreateStyle', () => {
             ['element', 'article', 'article', '', ''],
             ['ID', '#message', 'div', '', 'message'],
         ])('applies a rule using a %s selector', (_name, selector, tag, className, id) => {
-            new CreateStyle().addSelectors(selector, { color: 'red' });
+            new SelectorsRegister().addSelectors(selector, { color: 'red' });
             const element = document.createElement(tag);
             element.className = className;
             element.id = id;
@@ -173,7 +176,7 @@ describe('CreateStyle', () => {
         });
 
         it('skips identical rules within an instance', () => {
-            new CreateStyle()
+            new SelectorsRegister()
                 .addSelectors('.card', { color: 'red' })
                 .addSelectors('.card', { color: 'red' });
 
@@ -181,8 +184,8 @@ describe('CreateStyle', () => {
         });
 
         it('adds identical rules independently across instances', () => {
-            new CreateStyle().addSelectors('.card', { color: 'red' });
-            new CreateStyle().addSelectors('.card', { color: 'red' });
+            new SelectorsRegister().addSelectors('.card', { color: 'red' });
+            new SelectorsRegister().addSelectors('.card', { color: 'red' });
 
             expect(
                 [...document.head.querySelectorAll('style')].map((style) => style.textContent),
@@ -190,7 +193,7 @@ describe('CreateStyle', () => {
         });
 
         it('skips a previously added rule even after another rule changes the selector', () => {
-            new CreateStyle()
+            new SelectorsRegister()
                 .addSelectors('.card', { color: 'red' })
                 .addSelectors('.card', { color: 'blue' })
                 .addSelectors('.card', { color: 'red' });
@@ -201,27 +204,30 @@ describe('CreateStyle', () => {
         });
 
         it('does nothing when no selectors are provided', () => {
-            new CreateStyle().addSelectors();
+            new SelectorsRegister().addSelectors();
 
             expect(document.head.querySelector('style')?.textContent).toBe('');
         });
     });
 
     it.each([
-        ['registerImport', (styles: CreateStyle) => styles.registerImport('/fonts.css')],
-        ['addCssVariable', (styles: CreateStyle) => styles.addCssVariable('--accent', 'red')],
-        ['addSelectors', (styles: CreateStyle) => styles.addSelectors('.card', { color: 'red' })],
+        ['registerImport', (styles: SelectorsRegister) => styles.registerImport('/fonts.css')],
+        ['addCssVariable', (styles: SelectorsRegister) => styles.addCssVariable('--accent', 'red')],
+        [
+            'addSelectors',
+            (styles: SelectorsRegister) => styles.addSelectors('.card', { color: 'red' }),
+        ],
     ])('%s returns the instance', (_name, invoke) => {
-        const styles = new CreateStyle();
+        const styles = new SelectorsRegister();
 
         expect(invoke(styles)).toBe(styles);
     });
 
     it.each([
-        ['registerImport', (styles: CreateStyle) => styles.registerImport('/fonts.css')],
-        ['addCssVariable', (styles: CreateStyle) => styles.addCssVariable('--accent', 'red')],
+        ['registerImport', (styles: SelectorsRegister) => styles.registerImport('/fonts.css')],
+        ['addCssVariable', (styles: SelectorsRegister) => styles.addCssVariable('--accent', 'red')],
     ])('%s returns the instance when cached', (_name, invoke) => {
-        const styles = new CreateStyle();
+        const styles = new SelectorsRegister();
         invoke(styles);
 
         expect(invoke(styles)).toBe(styles);

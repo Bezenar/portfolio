@@ -1,14 +1,17 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import TextElement from './index';
-import BaseComponent, { type AttributeChangeHandler } from '../../utils/BaseComponent';
+import type { T_AttributeChangeHandler } from '../../types';
+import BaseComponent from '../../utils/BaseComponent';
 
 const attributes = ['text', 'size'] as const;
 
 class WithObservedAttributes extends BaseComponent({ observed: attributes }) {
     changes: Array<[string, string | null, string | null]> = [];
 
-    protected attributeHandlers: ReadonlyMap<(typeof attributes)[number], AttributeChangeHandler> =
-        new Map();
+    protected attributeHandlers: ReadonlyMap<
+        (typeof attributes)[number],
+        T_AttributeChangeHandler
+    > = new Map();
 
     attributeChangedCallback(name: string, previous: string | null, next: string | null) {
         this.changes.push([name, previous, next]);
