@@ -1,0 +1,62 @@
+import type { T_AttributeChangeHandler } from '../../types';
+import BaseComponent from '../../utils/BaseComponent';
+
+const OBSERVED_ATTRIBUTES = ['text', 'size', 'variant', 'bold'] as const;
+const notObserved = ['as'] as const;
+
+export default class TextElement extends BaseComponent({
+    observed: OBSERVED_ATTRIBUTES,
+    notObserved: notObserved,
+}) {
+    protected attributeHandlers = new Map<
+        (typeof OBSERVED_ATTRIBUTES)[number],
+        T_AttributeChangeHandler
+    >([
+        [
+            'text',
+            (element, _previous, next) => {
+                element.textContent = next ?? '';
+            },
+        ],
+        [
+            'size',
+            (element, previous, next) => {
+                this.modifierUtils.updateModifier(element, 'text--', previous, next, 'md');
+            },
+        ],
+        [
+            'variant',
+            (element, previous, next) => {
+                this.modifierUtils.updateModifier(element, 'text--', previous, next, 'primary');
+            },
+        ],
+        [
+            'bold',
+            (_element, _previous, next) => {
+                this.modifierUtils.updateBooleanClasses(
+                    _element,
+                    next === 'true',
+                    'text--bold',
+                    'text--regular',
+                );
+            },
+        ],
+    ]);
+
+    connectedCallback() {
+        const { as, text, size, variant, bold } = this.getProps();
+
+        const element = document.createElement(as ?? 'p');
+        element.textContent = text ?? '';
+        this.modifierUtils.updateModifier(element, 'text--', null, size ?? 'md', 'md');
+        this.modifierUtils.updateModifier(element, 'text--', null, variant ?? 'primary', 'primary');
+        this.modifierUtils.updateBooleanClasses(
+            element,
+            bold === 'true',
+            'text--bold',
+            'text--regular',
+        );
+        this.innerHTML = '';
+        this.appendChild(element);
+    }
+}

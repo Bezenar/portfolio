@@ -26,4 +26,8 @@ new CreateStyle()
             `.text--${size}`,
             { 'font-size': `var(--font-size-${size})` },
         ]),
+    )
+    .addSelectors(
+        ['.text--bold', { 'font-weight': 'var(--font-weight-bold)' }],
+        ['.text--regular', { 'font-weight': 'var(--font-weight-regular)' }],
     );

@@ -71,6 +71,122 @@ application on `5001`. The included Vite applications read their ports from
 `app_meta_data.devPort` and use `strictPort`, so they do not automatically
 switch ports if one is occupied.
 
+## Creating shell components
+
+Shell components are custom elements. For a working example, see
+[`TextElement`](./shell-ui/src/components/Text/index.ts). To create another
+component:
+
+1. Pass the observed attributes and any additional attributes to the
+   `BaseComponent` factory. It returns an abstract class to extend and infers
+   the attribute types.
+2. Implement `attributeHandlers` for attributes that should update the
+   rendered element after they change. Render the initial state in
+   `connectedCallback`.
+3. Register the element in
+   [`cmpRegistry.ts`](./shell-ui/src/cmpRegistry.ts). The shell imports this
+   registry from its entry point.
+
+For example, create `shell-ui/src/components/Example/index.ts`:
+
+```ts
+import BaseComponent, { type AttributeChangeHandler } from '../../utils/BaseComponent';
+
+const OBSERVED_ATTRIBUTES = ['label', 'size', 'emphasized'] as const;
+
+export default class ExampleElement extends BaseComponent({
+    observed: OBSERVED_ATTRIBUTES,
+    notObserved: ['as'],
+}) {
+    protected attributeHandlers: ReadonlyMap<
+        (typeof OBSERVED_ATTRIBUTES)[number],
+        AttributeChangeHandler
+    > = new Map([
+        [
+            'label',
+            (element, _previous, next) => {
+                element.textContent = next ?? '';
+            },
+        ],
+        [
+            'size',
+            (element, previous, next) => {
+                this.modifierUtils.updateModifier(element, 'example--', previous, next, 'md');
+            },
+        ],
+        [
+            'emphasized',
+            (element, _previous, next) => {
+                this.modifierUtils.updateBooleanClasses(
+                    element,
+                    next === 'true',
+                    'example--emphasized',
+                    'example--normal',
+                );
+            },
+        ],
+    ]);
+
+    connectedCallback() {
+        const { label, size, emphasized, as } = this.getProps();
+        const element = document.createElement(as ?? 'span');
+
+        element.textContent = label ?? '';
+        this.modifierUtils.updateModifier(element, 'example--', null, size, 'md');
+        this.modifierUtils.updateBooleanClasses(
+            element,
+            emphasized === 'true',
+            'example--emphasized',
+            'example--normal',
+        );
+        this.innerHTML = '';
+        this.appendChild(element);
+    }
+}
+```
+
+Add it to `shell-ui/src/cmpRegistry.ts`:
+
+```ts
+import ExampleElement from './components/Example';
+
+customElements.define('example-element', ExampleElement);
+```
+
+Then use it in HTML or create it from JavaScript:
+
+```html
+<example-element as="span" label="Hello" size="lg" emphasized="true"></example-element>
+```
+
+```ts
+const element = document.createElement('example-element');
+element.setAttribute('label', 'Hello');
+document.body.appendChild(element);
+element.setAttribute('size', 'lg');
+```
+
+The factory exposes `observed` as `observedAttributes` for the browser and
+combines it with `notObserved` into `allAttributes` for `getProps()`.
+`notObserved` is optional and should contain only names not in `observed`.
+The factory infers the keys returned by `getProps()`, which reads each
+attribute as `string | null`, so use `??` for defaults.
+Here, `as` is read during rendering but is not observed: changing it after
+connection does not replace the rendered element.
+
+`BaseComponent` dispatches observed changes to `attributeHandlers` with the
+first child element and the previous and next attribute values. Changes made
+before that child exists are ignored by handlers, so `connectedCallback` must
+apply the current values itself. The example replaces any existing child
+content when it connects.
+
+`modifierUtils.updateModifier` removes the previous prefixed class and adds
+the next one; `null` values use the supplied fallback. For example, changing
+`size` from `md` to `lg` replaces `example--md` with `example--lg`.
+`updateBooleanClasses` selects one of two classes. These helpers only manage
+class names; define the matching styles separately, as the shell does for
+`TextElement` in [`styles.ts`](./shell-ui/src/styles.ts).
+
 ## Linting
 
 Run Oxlint for the repository or for the React workspace:

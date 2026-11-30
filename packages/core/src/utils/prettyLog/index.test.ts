@@ -6,6 +6,7 @@ const spyOnConsole = vi.spyOn(console, 'log').mockImplementation(() => {});
 
 afterEach(() => {
     spyOnConsole.mockClear();
+    vi.useRealTimers();
 });
 
 it('Should call console.log', () => {
@@ -15,12 +16,14 @@ it('Should call console.log', () => {
 });
 
 it('Should show date at the beginning of the log', () => {
+    const date = new Date('2024-01-02T03:04:05.000Z');
+    vi.useFakeTimers();
+    vi.setSystemTime(date);
     prettyLog('Test message');
 
     const logMessage = spyOnConsole.mock.calls[0]![0];
-    const dateRegex = new RegExp(/^\[\d{2}\/\d{2}\/\d{4}\, \d{2}:\d{2}:\d{2} (PM|AM)\]/);
 
-    expect(dateRegex.test(logMessage)).toBe(true);
+    expect(logMessage.startsWith(`[${date.toLocaleString()}]:`)).toBe(true);
 });
 
 it.each<LogType>(['default', 'error', 'warning', 'success'])(
