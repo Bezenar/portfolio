@@ -1,4 +1,5 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, expectTypeOf, it } from 'vitest';
+import type TextElement from '../../components/Text';
 import ComponentRegister from './index';
 import '../../cmpRegistry';
 
@@ -63,5 +64,9 @@ describe('ComponentRegister', () => {
         document.body.appendChild(element);
 
         expect(element.textContent).toBe('Hello');
+    });
+
+    it('infers TextElement when creating a text-element', () => {
+        expectTypeOf(document.createElement('text-element')).toEqualTypeOf<TextElement>();
     });
 });

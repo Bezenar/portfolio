@@ -158,6 +158,20 @@ new ComponentRegister()
     .registerComponent('example-element', ExampleElement);
 ```
 
+For TypeScript to infer the component type from `document.createElement`,
+extend `HTMLElementTagNameMap` in the component module:
+
+```ts
+declare global {
+    interface HTMLElementTagNameMap {
+        'example-element': ExampleElement;
+    }
+}
+```
+
+`TextElement` already provides this declaration. It does not register the
+element or validate HTML attributes; registration is still required.
+
 Then use it in HTML or create it from JavaScript:
 
 ```html
@@ -272,6 +286,11 @@ Vitest uses Node.js for server and package tests and jsdom for shell and MFE
 tests. Test files can be named `*.test.ts`, `*.spec.ts`, or use the equivalent
 JavaScript and JSX/TSX extensions. The example tests are starting points, not
 application coverage. Vitest does not replace TypeScript type-checking.
+To type-check the shell separately, run:
+
+```bash
+npm run typecheck --workspace @portfolio/shell-ui
+```
 
 ## Development routes
 

@@ -16,6 +16,7 @@
     "scripts": {
         "dev": "vite",
         "build": "tsc && vite build",
+        "typecheck": "tsc --noEmit",
         "format": "oxfmt .",
         "format:check": "oxfmt --check .",
         "test": "vitest run --config ../vitest.config.ts shell-ui/",

@@ -21,5 +21,5 @@ export const CSS_ROOT_VARIABLES = {
     '--border-color-primary': '#292e36',
 };
 
-export const COMMON_VARIANTS = ['primary', 'secondary'];
-export const COMMON_SIZES = ['xl', 'lg', 'md', 'sm', 'xs', 'xxs'];
+export const COMMON_VARIANTS = ['primary', 'secondary'] as const;
+export const COMMON_SIZES = ['xl', 'lg', 'md', 'sm', 'xs', 'xxs'] as const;

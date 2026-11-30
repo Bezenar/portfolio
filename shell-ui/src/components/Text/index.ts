@@ -72,3 +72,9 @@ export default class TextElement extends BaseComponent({
         this.appendChild(element);
     }
 }
+
+declare global {
+    interface HTMLElementTagNameMap {
+        'text-element': TextElement;
+    }
+}
