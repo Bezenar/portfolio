@@ -15,36 +15,45 @@ export default class TextElement extends BaseComponent({
         [
             'text',
             (element, _previous, next) => {
-                element.textContent = next ?? '';
+                if (element.firstElementChild) element.firstElementChild.textContent = next ?? '';
             },
         ],
         [
             'size',
             (element, previous, next) => {
-                this.modifierUtils.updateModifierClass(element, 'text--', previous, next, 'md');
+                if (element.firstElementChild)
+                    this.modifierUtils.updateModifierClass(
+                        element.firstElementChild,
+                        'text--',
+                        previous,
+                        next,
+                        'md',
+                    );
             },
         ],
         [
             'variant',
             (element, previous, next) => {
-                this.modifierUtils.updateModifierClass(
-                    element,
-                    'text--',
-                    previous,
-                    next,
-                    'primary',
-                );
+                if (element.firstElementChild)
+                    this.modifierUtils.updateModifierClass(
+                        element.firstElementChild,
+                        'text--',
+                        previous,
+                        next,
+                        'primary',
+                    );
             },
         ],
         [
             'bold',
             (_element, _previous, next) => {
-                this.modifierUtils.updateBooleanClasses(
-                    _element,
-                    next === 'true',
-                    'text--bold',
-                    'text--regular',
-                );
+                if (_element.firstElementChild)
+                    this.modifierUtils.updateBooleanClasses(
+                        _element.firstElementChild,
+                        next === 'true',
+                        'text--bold',
+                        'text--regular',
+                    );
             },
         ],
     ]);

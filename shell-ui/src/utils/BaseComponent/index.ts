@@ -58,10 +58,7 @@ export default function BaseComponent<
             previous: string | null,
             next: string | null,
         ): void {
-            const element = this.firstElementChild;
-            if (!element) return;
-
-            this.attributeHandlers.get(name)?.(element, previous, next);
+            this.attributeHandlers.get(name)?.(this, previous, next);
         }
 
         /**
