@@ -25,6 +25,7 @@
     },
     "devDependencies": {
         "@portfolio/core-styles": "1.0.0",
+        "@portfolio/utilities": "1.0.0",
         "sass": "1.108.2",
         "vite": "8.3.6"
     }

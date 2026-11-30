@@ -61,7 +61,7 @@ export default class TypeGuard {
      * TypeGuard.isObject({}); // true
      */
     static isObject(value: unknown): value is NonArrayObject {
-        return typeof value === 'object' && value !== null && !Array.isArray(value);
+        return typeof value === 'object' && !TypeGuard.isNull(value) && !TypeGuard.isArray(value);
     }
 
     /**
@@ -141,7 +141,7 @@ export default class TypeGuard {
      * TypeGuard.isNullish(null); // true
      */
     static isNullish(value: unknown): value is null | undefined {
-        return value === null || value === undefined;
+        return TypeGuard.isNull(value) || TypeGuard.isUndefined(value);
     }
 }
 

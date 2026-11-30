@@ -1,3 +1,5 @@
+import TypeGuard from '@portfolio/utilities/TypeGuard';
+
 type T_Attributes = [name: string, value: string] | [Record<string, string>];
 type T_ClassNames = string | string[] | Record<string, boolean>;
 type T_ContentItem = Node | string | CreateElement<string>;
@@ -33,9 +35,9 @@ export default class CreateElement<Tag extends string> {
 
     public setClassNames(...classNames: T_ClassNames[]) {
         for (const className of classNames) {
-            if (typeof className === 'string') {
+            if (TypeGuard.isString(className)) {
                 this.element.classList.add(className);
-            } else if (Array.isArray(className)) {
+            } else if (TypeGuard.isArray(className)) {
                 this.element.classList.add(...className);
             } else {
                 for (const [name, value] of Object.entries(className)) {
@@ -53,10 +55,10 @@ export default class CreateElement<Tag extends string> {
      * @returns This instance for chaining.
      */
     public content(content: T_Content) {
-        const items = Array.isArray(content) ? content : [content];
+        const items = TypeGuard.isArray(content) ? content : [content];
         for (const item of items) {
             const node = item instanceof CreateElement ? item.elementNode : item;
-            if (typeof node === 'string') {
+            if (TypeGuard.isString(node)) {
                 this.element.append(node);
             } else {
                 this.element.appendChild(node);

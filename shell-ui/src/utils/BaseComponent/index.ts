@@ -1,4 +1,5 @@
 import ModifierUtils from '../ModifierUtils';
+import TypeGuard from '@portfolio/utilities/TypeGuard';
 import type { T_AttributeChangeHandler } from '../../types';
 
 /**
@@ -19,12 +20,12 @@ export default function BaseComponent<
     const O extends readonly string[],
     const N extends readonly string[] = readonly [],
 >({ observed, notObserved }: { observed: O; notObserved?: N }) {
-    if (!Array.isArray(observed) || !observed.every((name) => typeof name === 'string')) {
+    if (!TypeGuard.isArray(observed) || !observed.every(TypeGuard.isString)) {
         throw new TypeError('Component must define observed as an array of strings');
     }
     if (
-        notObserved !== undefined &&
-        (!Array.isArray(notObserved) || !notObserved.every((name) => typeof name === 'string'))
+        !TypeGuard.isUndefined(notObserved) &&
+        (!TypeGuard.isArray(notObserved) || !notObserved.every(TypeGuard.isString))
     ) {
         throw new TypeError('Component must define notObserved as an array of strings');
     }
@@ -75,8 +76,8 @@ export default function BaseComponent<
         getProps(): Record<O[number] | N[number], string | null> {
             if (
                 !('allAttributes' in this.constructor) ||
-                !Array.isArray(this.constructor.allAttributes) ||
-                !this.constructor.allAttributes.every((attr) => typeof attr === 'string')
+                !TypeGuard.isArray(this.constructor.allAttributes) ||
+                !this.constructor.allAttributes.every(TypeGuard.isString)
             ) {
                 throw new TypeError('Component must define allAttributes as an array of strings');
             }

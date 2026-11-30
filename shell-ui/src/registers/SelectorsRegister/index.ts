@@ -1,3 +1,5 @@
+import TypeGuard from '@portfolio/utilities/TypeGuard';
+
 export type T_SingleArg = readonly [selector: string, properties: Record<string, string>];
 export type T_Args = T_SingleArg | T_SingleArg[];
 
@@ -59,7 +61,7 @@ export default class SelectorsRegister {
     public addCssVariable(
         ...args: [name: string, value: string] | [name: string, value: string][]
     ) {
-        const variables = typeof args[0] === 'string' ? [args] : args;
+        const variables = TypeGuard.isString(args[0]) ? [args] : args;
         const newVariables = variables.filter((variable) => {
             const key = JSON.stringify(variable);
             if (this.addedCssVariables.has(key)) return false;
@@ -141,7 +143,7 @@ export default class SelectorsRegister {
      * this.isSingleArg(['.card', { color: 'red' }]); // true
      */
     private isSingleArg(args: T_Args): args is T_SingleArg {
-        return typeof args[0] === 'string';
+        return TypeGuard.isString(args[0]);
     }
 
     /**
