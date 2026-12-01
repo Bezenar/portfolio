@@ -2,7 +2,7 @@ import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest';
 import type { T_AttributeChangeHandler } from '../../types';
 import BaseComponent from './index';
 
-const handleText = vi.fn((_element: Element, _previous: string | null, _next: string | null) => {});
+const handleText = vi.fn((_next: string | null, _previous?: string | null) => {});
 const handlers: ReadonlyMap<'text' | 'other', T_AttributeChangeHandler> = new Map([
     ['text', handleText],
 ]);
@@ -30,19 +30,11 @@ class WithNoAttributes extends BaseComponent({ observed: [] }) {
     protected attributeHandlers = new Map<never, T_AttributeChangeHandler>();
 }
 
-class InvalidOverriddenAllAttributes extends WithNoAttributes {}
-class NonStringOverriddenAllAttributes extends WithNoAttributes {}
-
-Object.defineProperty(InvalidOverriddenAllAttributes, 'allAttributes', { value: 'text' });
-Object.defineProperty(NonStringOverriddenAllAttributes, 'allAttributes', { value: ['text', 1] });
-
 customElements.define('base-component-no-observed-test', WithoutObservedAttributes);
 customElements.define('base-component-attributes-test', WithObservedAttributes);
 customElements.define('base-component-additional-attributes-test', WithAdditionalAttributes);
 customElements.define('base-component-handlers-test', WithAttributeHandlers);
 customElements.define('base-component-empty-attributes-test', WithNoAttributes);
-customElements.define('base-component-invalid-override-test', InvalidOverriddenAllAttributes);
-customElements.define('base-component-non-string-override-test', NonStringOverriddenAllAttributes);
 
 afterEach(() => {
     handleText.mockClear();
@@ -75,20 +67,19 @@ describe('BaseComponent', () => {
         expect(WithAdditionalAttributes.observedAttributes).toEqual(['text', 'size']);
     });
 
-    it('combines observed and additional attributes', () => {
-        expect(WithAdditionalAttributes.allAttributes).toEqual(['text', 'size', 'as']);
-    });
-
     it('captures independent copies of the attribute lists', () => {
         const observed = ['text'];
         const notObserved = ['as'];
-        const Component = BaseComponent({ observed, notObserved });
+        class Component extends BaseComponent({ observed, notObserved }) {
+            protected attributeHandlers = new Map<string, T_AttributeChangeHandler>();
+        }
+        customElements.define('base-component-attribute-copies-test', Component);
         observed.push('size');
         notObserved.push('other');
 
-        expect([Component.observedAttributes, Component.allAttributes]).toEqual([
+        expect([Component.observedAttributes, new Component().getProps()]).toEqual([
             ['text'],
-            ['text', 'as'],
+            { text: null, as: null },
         ]);
     });
 
@@ -117,10 +108,13 @@ describe('BaseComponent', () => {
         expect(new WithNoAttributes().getProps()).toEqual({});
     });
 
-    it.each([InvalidOverriddenAllAttributes, NonStringOverriddenAllAttributes])(
-        'throws when overridden allAttributes is invalid',
-        (ElementClass) => {
-            expect(() => new ElementClass().getProps()).toThrow(
+    it.each([null, 'text', ['text', 1]])(
+        'throws when the internal allAttributes list is invalid: %s',
+        (allAttributes) => {
+            const element = new WithNoAttributes();
+            Reflect.set(element, 'allAttributes', allAttributes);
+
+            expect(() => element.getProps()).toThrow(
                 'Component must define allAttributes as an array of strings',
             );
         },
@@ -143,21 +137,29 @@ describe('BaseComponent', () => {
         expect(element.getProps()).toEqual({ text: null, size: null });
     });
 
-    it('does not call a handler before a child exists', () => {
+    it('calls a handler before a child exists', () => {
         const element = new WithAttributeHandlers();
         element.setAttribute('text', 'Hello');
 
-        expect(handleText).not.toHaveBeenCalled();
+        expect(handleText).toHaveBeenCalledWith('Hello', null);
     });
 
-    it('passes the child and both values to the matching handler', () => {
+    it('passes the next and previous values to the matching handler', () => {
         const element = new WithAttributeHandlers();
         element.setAttribute('text', 'previous');
         const child = document.createElement('span');
         element.appendChild(child);
         element.setAttribute('text', 'next');
 
-        expect(handleText).toHaveBeenCalledWith(child, 'previous', 'next');
+        expect(handleText).toHaveBeenLastCalledWith('next', 'previous');
+    });
+
+    it('passes null as the next value when an attribute is removed', () => {
+        const element = new WithAttributeHandlers();
+        element.setAttribute('text', 'previous');
+        element.removeAttribute('text');
+
+        expect(handleText).toHaveBeenLastCalledWith(null, 'previous');
     });
 
     it('ignores observed attributes without a handler', () => {

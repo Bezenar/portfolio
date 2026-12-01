@@ -93,6 +93,7 @@ For example, create `shell-ui/src/components/Example/index.ts`:
 ```ts
 import type { T_AttributeChangeHandler } from '../../types';
 import BaseComponent from '../../utils/BaseComponent';
+import ModifierUtils from '../../utils/ModifierUtils';
 
 const OBSERVED_ATTRIBUTES = ['label', 'size', 'emphasized'] as const;
 
@@ -100,27 +101,31 @@ export default class ExampleElement extends BaseComponent({
     observed: OBSERVED_ATTRIBUTES,
     notObserved: ['as'],
 }) {
+    private modifierUtils: ModifierUtils | undefined;
+
     protected attributeHandlers: ReadonlyMap<
         (typeof OBSERVED_ATTRIBUTES)[number],
         T_AttributeChangeHandler
     > = new Map([
         [
             'label',
-            (element, _previous, next) => {
-                element.textContent = next ?? '';
+            (next) => {
+                if (this.firstElementChild) this.firstElementChild.textContent = next;
             },
         ],
         [
             'size',
-            (element, previous, next) => {
-                this.modifierUtils.updateModifierClass(element, 'example--', previous, next, 'md');
+            (next, previous) => {
+                this.modifierUtils?.updateModifierClass(
+                    `example--${next ?? 'md'}`,
+                    `example--${previous ?? 'md'}`,
+                );
             },
         ],
         [
             'emphasized',
-            (element, _previous, next) => {
-                this.modifierUtils.updateBooleanClasses(
-                    element,
+            (next) => {
+                this.modifierUtils?.updateBooleanClasses(
                     next === 'true',
                     'example--emphasized',
                     'example--normal',
@@ -134,9 +139,9 @@ export default class ExampleElement extends BaseComponent({
         const element = document.createElement(as ?? 'span');
 
         element.textContent = label ?? '';
-        this.modifierUtils.updateModifierClass(element, 'example--', null, size, 'md');
+        this.modifierUtils = new ModifierUtils(element);
+        this.modifierUtils.updateModifierClass(`example--${size ?? 'md'}`);
         this.modifierUtils.updateBooleanClasses(
-            element,
             emphasized === 'true',
             'example--emphasized',
             'example--normal',
@@ -187,7 +192,7 @@ element.setAttribute('size', 'lg');
 ```
 
 The factory exposes `observed` as `observedAttributes` for the browser and
-combines it with `notObserved` into `allAttributes` for `getProps()`.
+combines it with `notObserved` into a private list for `getProps()`.
 `notObserved` is optional and should contain only names not in `observed`.
 The factory infers the keys returned by `getProps()`, which reads each
 attribute as `string | null`, so use `??` for defaults.
@@ -195,14 +200,13 @@ Here, `as` is read during rendering but is not observed: changing it after
 connection does not replace the rendered element.
 
 `BaseComponent` dispatches observed changes to `attributeHandlers` with the
-first child element and the previous and next attribute values. Changes made
-before that child exists are ignored by handlers, so `connectedCallback` must
-apply the current values itself. The example replaces any existing child
-content when it connects.
+next and previous attribute values, which can be `null`. Handlers may be called
+before the rendered child exists, so `connectedCallback` must apply the current
+values itself. The example replaces any existing child content when it connects.
 
-`modifierUtils.updateModifierClass` removes the previous prefixed class and adds
-the next one; `null` values use the supplied fallback. For example, changing
-`size` from `md` to `lg` replaces `example--md` with `example--lg`.
+`modifierUtils.updateModifierClass` adds a class and optionally removes the
+previous class. The component supplies prefixes and defaults; for example,
+changing `size` from `md` to `lg` replaces `example--md` with `example--lg`.
 `updateBooleanClasses` selects one of two classes. These helpers only manage
 class names; define the matching styles separately, as the shell does for
 `TextElement` in [`styles.ts`](./shell-ui/src/styles.ts).

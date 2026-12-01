@@ -1,4 +1,3 @@
-import ModifierUtils from '../ModifierUtils';
 import TypeGuard from '@portfolio/utilities/TypeGuard';
 import type { T_AttributeChangeHandler } from '../../types';
 
@@ -38,16 +37,13 @@ export default function BaseComponent<
         static readonly observedAttributes = observedAttributes;
 
         /** @description All attribute names read by getProps. */
-        static readonly allAttributes = allAttributes;
-
-        /** @description Provides utilities for updating modifier classes. */
-        protected modifierUtils = new ModifierUtils();
+        private readonly allAttributes = allAttributes;
 
         /** @description Maps observed attribute names to their change handlers. */
         protected abstract attributeHandlers: ReadonlyMap<O[number], T_AttributeChangeHandler>;
 
         /**
-         * @description Dispatches an attribute change to its handler when a child element exists.
+         * @description Dispatches an attribute change to its handler.
          *
          * @param name - The changed attribute name.
          * @param previous - The previous attribute value.
@@ -58,29 +54,29 @@ export default function BaseComponent<
             previous: string | null,
             next: string | null,
         ): void {
-            this.attributeHandlers.get(name)?.(this, previous, next);
+            this.attributeHandlers.get(name)?.(next, previous);
         }
 
         /**
          * @description Reads the current values of allAttributes, including unobserved attributes.
          *
          * @returns Attribute names and values, with null for missing attributes.
-         * @throws {TypeError} If the component does not define a valid allAttributes array.
+         * @throws {TypeError} If the internal allAttributes array is invalid.
          *
          * @example
          * this.getProps(); // { text: 'Hello', as: null }
          */
         getProps(): Record<O[number] | N[number], string | null> {
             if (
-                !('allAttributes' in this.constructor) ||
-                !TypeGuard.isArray(this.constructor.allAttributes) ||
-                !this.constructor.allAttributes.every(TypeGuard.isString)
+                !this.allAttributes ||
+                !TypeGuard.isArray(this.allAttributes) ||
+                !this.allAttributes.every(TypeGuard.isString)
             ) {
                 throw new TypeError('Component must define allAttributes as an array of strings');
             }
 
             return Object.fromEntries(
-                this.constructor.allAttributes.map((attr) => [attr, this.getAttribute(attr)]),
+                this.allAttributes.map((attr) => [attr, this.getAttribute(attr)]),
             ) as Record<O[number] | N[number], string | null>;
         }
     }

@@ -4,13 +4,13 @@ import CreateElement from './index';
 
 describe('CreateElement', () => {
     it('sets an attribute by name and value', () => {
-        const element = new CreateElement('div').setAttribute('id', 'example').elementNode;
+        const element = new CreateElement('div').setProp('id', 'example').elementNode;
 
         expect(element.getAttribute('id')).toBe('example');
     });
 
     it('sets attributes from an object', () => {
-        const element = new CreateElement('div').setAttribute({
+        const element = new CreateElement('div').setProp({
             id: 'example',
             title: 'Hello',
         }).elementNode;

@@ -37,14 +37,15 @@ export default class CreateElement<Tag extends string> {
 
     /**
      * @description Sets one attribute or several attributes from a record.
+     * This sets HTML attributes, not DOM properties.
      *
      * @param args - An attribute name and value, or a record of names and values.
      * @returns This instance for chaining.
      *
      * @example
-     * new CreateElement('button').setAttribute({ type: 'button', title: 'Submit' });
+     * new CreateElement('button').setProp({ type: 'button', title: 'Submit' });
      */
-    public setAttribute(...args: T_Attributes) {
+    public setProp(...args: T_Attributes) {
         if (args.length === 2) {
             this.element.setAttribute(args[0], args[1]);
         } else {

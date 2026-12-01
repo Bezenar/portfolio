@@ -3,13 +3,25 @@ import ModifierUtils from './index';
 
 describe('updateModifierClass', () => {
     it.each([
-        ['uses the fallback for a missing previous value', 'text--md', null, 'lg', 'text--lg'],
-        ['replaces the previous value', 'text--lg', 'lg', 'xl', 'text--xl'],
-        ['restores the fallback for a missing next value', 'text--lg', 'lg', null, 'text--md'],
-    ])('%s', (_name, initial, previous, next, expected) => {
+        [
+            'adds a class without removing existing classes',
+            'base',
+            'text--lg',
+            undefined,
+            'base text--lg',
+        ],
+        ['replaces the previous class', 'text--lg', 'text--xl', 'text--lg', 'text--xl'],
+        [
+            'adds the next class if the previous class is absent',
+            'base',
+            'text--md',
+            'text--lg',
+            'base text--md',
+        ],
+    ])('%s', (_name, initial, next, previous, expected) => {
         const element = document.createElement('div');
         element.className = initial;
-        new ModifierUtils().updateModifierClass(element, 'text--', previous, next, 'md');
+        new ModifierUtils(element).updateModifierClass(next, previous);
 
         expect(element.className).toBe(expected);
     });
@@ -22,7 +34,7 @@ describe('updateBooleanClasses', () => {
     ])('changes %s when enabled is %s', (initial, enabled, expected) => {
         const element = document.createElement('div');
         element.className = initial;
-        new ModifierUtils().updateBooleanClasses(element, enabled, 'text--bold', 'text--regular');
+        new ModifierUtils(element).updateBooleanClasses(enabled, 'text--bold', 'text--regular');
 
         expect(element.className).toBe(expected);
     });

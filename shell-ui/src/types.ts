@@ -1,5 +1,1 @@
-export type T_AttributeChangeHandler = (
-    element: Element,
-    previous: string | null,
-    next: string | null,
-) => void;
+export type T_AttributeChangeHandler = (next: string | null, previous?: string | null) => void;

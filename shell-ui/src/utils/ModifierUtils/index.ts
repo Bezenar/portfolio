@@ -2,50 +2,42 @@
  * @description Updates attribute-based and boolean modifier classes on DOM elements.
  *
  * @example
- * new ModifierUtils().updateModifierClass(element, 'text--', 'md', 'lg', 'md');
+ * new ModifierUtils(element).updateModifierClass('text--lg', 'text--md');
  */
 export default class ModifierUtils {
+    private element: Element;
+
+    constructor(element: Element) {
+        this.element = element;
+    }
+
     /**
-     * @description Replaces an attribute-based modifier class, using a fallback for missing values.
+     * @description Adds a modifier class and optionally removes the previous class.
      *
-     * @param element - The element whose classes should be updated.
-     * @param prefix - The shared class name prefix.
-     * @param previous - The previous attribute value.
-     * @param next - The new attribute value.
-     * @param fallback - The modifier used when an attribute value is null.
+     * @param next - The class to add.
+     * @param previous - The class to remove, if any.
      *
      * @example
-     * new ModifierUtils().updateModifierClass(element, 'text--', 'md', 'lg', 'md');
+     * new ModifierUtils(element).updateModifierClass('text--lg', 'text--md');
      */
-    updateModifierClass(
-        element: Element,
-        prefix: string,
-        previous: string | null,
-        next: string | null,
-        fallback: string,
-    ): void {
-        element.classList.remove(`${prefix}${previous ?? fallback}`);
-        element.classList.add(`${prefix}${next ?? fallback}`);
+    updateModifierClass(next: string, previous?: string): void {
+        if (previous) this.element.classList.remove(previous);
+
+        this.element.classList.add(next);
     }
 
     /**
      * @description Selects one of two mutually exclusive classes.
      *
-     * @param element - The element whose classes should be updated.
      * @param enabled - Whether to use the first class.
      * @param enabledClass - The class to use when enabled.
      * @param disabledClass - The class to use when disabled.
      *
      * @example
-     * new ModifierUtils().updateBooleanClasses(element, true, 'text--bold', 'text--regular');
+     * new ModifierUtils(element).updateBooleanClasses(true, 'text--bold', 'text--regular');
      */
-    updateBooleanClasses(
-        element: Element,
-        enabled: boolean,
-        enabledClass: string,
-        disabledClass: string,
-    ): void {
-        element.classList.toggle(enabledClass, enabled);
-        element.classList.toggle(disabledClass, !enabled);
+    updateBooleanClasses(enabled: boolean, enabledClass: string, disabledClass: string): void {
+        this.element.classList.toggle(enabledClass, enabled);
+        this.element.classList.toggle(disabledClass, !enabled);
     }
 }

@@ -3,21 +3,26 @@ import './styles';
 import './cmpRegistry';
 import CreateElement from './utils/CreateElement';
 
-const element = new CreateElement('div').setClassNames('container').content([
-    new CreateElement('text-element').setAttribute({ as: 'p', size: 'md', text: 'Hello World' }),
-    new CreateElement('div').content([
-        new CreateElement('text-element').setAttribute({
-            as: 'p',
-            size: 'md',
-            text: 'Nested Hello World',
-        }),
-        new CreateElement('text-element').setAttribute({
-            as: 'p',
-            size: 'xl',
+const header = new CreateElement('header')
+    .setClassNames('header', 'container', 'flex', 'dir-column', 'wid-100', 'gap-1')
+    .content([
+        new CreateElement('text-element').setProp({
             variant: 'secondary',
-            text: 'Another Nested Hello World',
+            size: 'sm',
+            text: '~/portfolio $ git log --graph --all',
         }),
-    ]),
-]);
+        new CreateElement('text-element').setProp({
+            size: 'xl',
+            text: 'Maksim Bezenar',
+        }),
+        new CreateElement('text-element').setProp({
+            variant: 'secondary',
+            text: 'Frontend architect. Each branch is a framework, each commit is a standalone micro-frontend.',
+        }),
+        new CreateElement('text-element').setProp({
+            variant: 'secondary',
+            text: 'Click a commit to check it out.',
+        }),
+    ]);
 
-document.body.appendChild(element.elementNode);
+document.body.appendChild(header.elementNode);

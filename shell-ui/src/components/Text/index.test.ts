@@ -171,6 +171,16 @@ describe('TextElement', () => {
         expect(snapshots).toEqual([['text--bold'], ['text--regular'], ['text--regular']]);
     });
 
+    it('updates the newly rendered element after reconnection', () => {
+        const element = new TextElement();
+        document.body.appendChild(element);
+        element.remove();
+        document.body.appendChild(element);
+        element.setAttribute('size', 'lg');
+
+        expect(element.firstElementChild?.classList.contains('text--lg')).toBe(true);
+    });
+
     it('clears the rendered text when the text attribute is removed', () => {
         const element = new TextElement();
         element.setAttribute('text', 'Hello');
