@@ -81,7 +81,7 @@ component:
 1. Pass the observed attributes and any additional attributes to the
    `BaseComponent` factory. It returns an abstract class to extend and infers
    the attribute types.
-2. Implement `attributeHandlers` for attributes that should update the
+2. Implement `attributeChangedCallback` for attributes that should update the
    rendered element after they change. Render the initial state in
    `connectedCallback`.
 3. Register the element in
@@ -91,9 +91,7 @@ component:
 For example, create `shell-ui/src/components/atoms/Example/index.ts`:
 
 ```ts
-import type { T_AttributeChangeHandler } from '../../../types';
 import BaseComponent from '@utils/BaseComponent';
-import ModifierUtils from '@utils/ModifierUtils';
 
 const OBSERVED_ATTRIBUTES = ['label', 'size', 'emphasized'] as const;
 
@@ -101,50 +99,37 @@ export default class ExampleElement extends BaseComponent({
     observed: OBSERVED_ATTRIBUTES,
     notObserved: ['as'],
 }) {
-    private modifierUtils: ModifierUtils | undefined;
+    attributeChangedCallback(
+        name: (typeof OBSERVED_ATTRIBUTES)[number],
+        previous: string | null,
+        next: string | null,
+    ) {
+        const element = this.firstElementChild;
+        if (!element) return;
 
-    protected attributeHandlers: ReadonlyMap<
-        (typeof OBSERVED_ATTRIBUTES)[number],
-        T_AttributeChangeHandler
-    > = new Map([
-        [
-            'label',
-            (next) => {
-                if (this.firstElementChild) this.firstElementChild.textContent = next;
-            },
-        ],
-        [
-            'size',
-            (next, previous) => {
-                this.modifierUtils?.updateModifierClass(
-                    `example--${next ?? 'md'}`,
-                    `example--${previous ?? 'md'}`,
-                );
-            },
-        ],
-        [
-            'emphasized',
-            (next) => {
-                this.modifierUtils?.updateBooleanClasses(
-                    next === 'true',
-                    'example--emphasized',
-                    'example--normal',
-                );
-            },
-        ],
-    ]);
+        switch (name) {
+            case 'label':
+                element.textContent = next;
+                break;
+            case 'size':
+                element.classList.remove(`example--${previous ?? 'md'}`);
+                element.classList.add(`example--${next ?? 'md'}`);
+                break;
+            case 'emphasized':
+                element.classList.toggle('example--emphasized', next === 'true');
+                element.classList.toggle('example--normal', next !== 'true');
+                break;
+        }
+    }
 
     connectedCallback() {
         const { label, size, emphasized, as } = this.getProps();
         const element = document.createElement(as ?? 'span');
 
         element.textContent = label ?? '';
-        this.modifierUtils = new ModifierUtils(element);
-        this.modifierUtils.updateModifierClass(`example--${size ?? 'md'}`);
-        this.modifierUtils.updateBooleanClasses(
-            emphasized === 'true',
-            'example--emphasized',
-            'example--normal',
+        element.classList.add(
+            `example--${size ?? 'md'}`,
+            emphasized === 'true' ? 'example--emphasized' : 'example--normal',
         );
         this.innerHTML = '';
         this.appendChild(element);
@@ -159,19 +144,20 @@ import ComponentRegister from '@registers/ComponentRegister';
 import TextElement from '@atoms/Text';
 import PillElement from '@atoms/Pill';
 import ColoredDotElement from '@atoms/ColoredDot';
+import BranchPillElement from '@molecules/BranchPill';
 import ExampleElement from '@atoms/Example';
 
 new ComponentRegister()
     .registerComponent('text-element', TextElement)
     .registerComponent('pill-element', PillElement)
     .registerComponent('colored-dot', ColoredDotElement)
+    .registerComponent('branch-pill', BranchPillElement)
     .registerComponent('example-element', ExampleElement);
 ```
 
 Shell imports can use `@atoms`, `@molecules`, `@constants`, `@registers`, and
 `@utils`. Keep their mappings aligned in the shell's Vite and TypeScript
-configuration and in the UI project of `vitest.config.ts`. The `@molecules`
-directory is reserved and must be created before adding imports from it.
+configuration and in the UI project of `vitest.config.ts`.
 
 For TypeScript to infer the component type from `document.createElement`,
 extend `HTMLElementTagNameMap` in the component module:
@@ -208,17 +194,26 @@ attribute as `string | null`, so use `??` for defaults.
 Here, `as` is read during rendering but is not observed: changing it after
 connection does not replace the rendered element.
 
-`BaseComponent` dispatches observed changes to `attributeHandlers` with the
-next and previous attribute values, which can be `null`. Handlers may be called
-before the rendered child exists, so `connectedCallback` must apply the current
-values itself. The example replaces any existing child content when it connects.
+The browser calls the component's `attributeChangedCallback` with the attribute
+name, previous value, and next value. The values can be `null`, and the callback
+may run before the rendered child exists, so `connectedCallback` applies the
+current values itself. The example replaces any existing child content when it
+connects.
 
-`modifierUtils.updateModifierClass` adds a class and optionally removes the
-previous class. The component supplies prefixes and defaults; for example,
-changing `size` from `md` to `lg` replaces `example--md` with `example--lg`.
-`updateBooleanClasses` selects one of two classes. These helpers only manage
-class names; define the matching styles separately, as the shell does for
+The example updates modifier classes directly; for instance, changing `size`
+from `md` to `lg` replaces `example--md` with `example--lg`. Define matching
+styles separately, as the shell does for
 `TextElement` in [`styles.ts`](./shell-ui/src/styles.ts).
+
+The shell also registers `<pill-element>` and `<colored-dot>`. The
+`<branch-pill>` component combines them with `<text-element>`: its `variant`
+sets both colors, and its `text` sets the label. For example:
+
+```html
+<branch-pill variant="vue" text="Feature"></branch-pill>
+```
+
+Changing or removing either attribute updates the corresponding children.
 
 ## Linting
 

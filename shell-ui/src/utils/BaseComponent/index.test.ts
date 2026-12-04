@@ -1,43 +1,58 @@
 import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest';
-import type { T_AttributeChangeHandler } from '../../types';
 import BaseComponent from '@utils/BaseComponent';
 
-const handleText = vi.fn((_next: string | null, _previous?: string | null) => {});
-const handlers: ReadonlyMap<'text' | 'other', T_AttributeChangeHandler> = new Map([
-    ['text', handleText],
-]);
+const handleChange = vi.fn(
+    (_name: 'text' | 'other', _previous: string | null, _next: string | null) => {},
+);
+const handleConnection = vi.fn();
 
 class WithoutObservedAttributes extends BaseComponent({ observed: [], notObserved: ['text'] }) {
-    protected attributeHandlers = new Map<never, T_AttributeChangeHandler>();
+    attributeChangedCallback() {}
+
+    connectedCallback() {}
 }
 
 class WithObservedAttributes extends BaseComponent({ observed: ['text', 'size'] }) {
-    protected attributeHandlers = new Map<'text' | 'size', T_AttributeChangeHandler>();
+    attributeChangedCallback() {}
+
+    connectedCallback() {}
 }
 
 class WithAdditionalAttributes extends BaseComponent({
     observed: ['text', 'size'],
     notObserved: ['as'],
 }) {
-    protected attributeHandlers = new Map<'text' | 'size', T_AttributeChangeHandler>();
+    attributeChangedCallback() {}
+
+    connectedCallback() {}
 }
 
-class WithAttributeHandlers extends BaseComponent({ observed: ['text', 'other'] }) {
-    protected attributeHandlers = handlers;
+class WithAttributeCallbacks extends BaseComponent({ observed: ['text', 'other'] }) {
+    attributeChangedCallback(name: 'text' | 'other', previous: string | null, next: string | null) {
+        handleChange(name, previous, next);
+    }
+
+    connectedCallback() {
+        handleConnection();
+    }
 }
 
 class WithNoAttributes extends BaseComponent({ observed: [] }) {
-    protected attributeHandlers = new Map<never, T_AttributeChangeHandler>();
+    attributeChangedCallback() {}
+
+    connectedCallback() {}
 }
 
 customElements.define('base-component-no-observed-test', WithoutObservedAttributes);
 customElements.define('base-component-attributes-test', WithObservedAttributes);
 customElements.define('base-component-additional-attributes-test', WithAdditionalAttributes);
-customElements.define('base-component-handlers-test', WithAttributeHandlers);
+customElements.define('base-component-handlers-test', WithAttributeCallbacks);
 customElements.define('base-component-empty-attributes-test', WithNoAttributes);
 
 afterEach(() => {
-    handleText.mockClear();
+    document.body.replaceChildren();
+    handleChange.mockClear();
+    handleConnection.mockClear();
 });
 
 describe('BaseComponent', () => {
@@ -71,7 +86,9 @@ describe('BaseComponent', () => {
         const observed = ['text'];
         const notObserved = ['as'];
         class Component extends BaseComponent({ observed, notObserved }) {
-            protected attributeHandlers = new Map<string, T_AttributeChangeHandler>();
+            attributeChangedCallback() {}
+
+            connectedCallback() {}
         }
         customElements.define('base-component-attribute-copies-test', Component);
         observed.push('size');
@@ -99,8 +116,10 @@ describe('BaseComponent', () => {
     });
 
     it('restricts callback names to observed attributes', () => {
+        const Component = BaseComponent({ observed: ['text', 'size'], notObserved: ['as'] });
+
         expectTypeOf<
-            Parameters<WithAdditionalAttributes['attributeChangedCallback']>[0]
+            Parameters<InstanceType<typeof Component>['attributeChangedCallback']>[0]
         >().toEqualTypeOf<'text' | 'size'>();
     });
 
@@ -137,45 +156,42 @@ describe('BaseComponent', () => {
         expect(element.getProps()).toEqual({ text: null, size: null });
     });
 
-    it('calls a handler before a child exists', () => {
-        const element = new WithAttributeHandlers();
+    it('calls the subclass callback before a child exists', () => {
+        const element = new WithAttributeCallbacks();
         element.setAttribute('text', 'Hello');
 
-        expect(handleText).toHaveBeenCalledWith('Hello', null);
+        expect(handleChange).toHaveBeenCalledWith('text', null, 'Hello');
     });
 
-    it('passes the next and previous values to the matching handler', () => {
-        const element = new WithAttributeHandlers();
+    it('passes the attribute name and previous and next values to the callback', () => {
+        const element = new WithAttributeCallbacks();
         element.setAttribute('text', 'previous');
         const child = document.createElement('span');
         element.appendChild(child);
         element.setAttribute('text', 'next');
 
-        expect(handleText).toHaveBeenLastCalledWith('next', 'previous');
+        expect(handleChange).toHaveBeenLastCalledWith('text', 'previous', 'next');
     });
 
     it('passes null as the next value when an attribute is removed', () => {
-        const element = new WithAttributeHandlers();
+        const element = new WithAttributeCallbacks();
         element.setAttribute('text', 'previous');
         element.removeAttribute('text');
 
-        expect(handleText).toHaveBeenLastCalledWith(null, 'previous');
+        expect(handleChange).toHaveBeenLastCalledWith('text', 'previous', null);
     });
 
-    it('ignores observed attributes without a handler', () => {
-        const element = new WithAttributeHandlers();
-        element.appendChild(document.createElement('span'));
-        element.setAttribute('other', 'value');
+    it('does not call the callback for unobserved attributes', () => {
+        const element = new WithAttributeCallbacks();
+        element.setAttribute('unknown', 'value');
 
-        expect(handleText).not.toHaveBeenCalled();
+        expect(handleChange).not.toHaveBeenCalled();
     });
 
-    it('ignores changes when a subclass supplies an empty handler map', () => {
-        const element = new WithObservedAttributes();
-        const child = document.createElement('span');
-        element.appendChild(child);
-        element.setAttribute('text', 'Hello');
+    it('calls the subclass connected callback when attached', () => {
+        const element = new WithAttributeCallbacks();
+        document.body.appendChild(element);
 
-        expect(child.textContent).toBe('');
+        expect(handleConnection).toHaveBeenCalledOnce();
     });
 });

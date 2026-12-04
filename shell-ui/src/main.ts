@@ -1,7 +1,7 @@
 import '@portfolio/core-styles/utility/index.scss';
 import './styles';
 import './cmpRegistry';
-import CreateElement from './utils/CreateElement';
+import CreateElement from '@utils/CreateElement';
 
 const header = new CreateElement('header')
     .setClassNames('header', 'container', 'flex', 'dir-column', 'wid-100', 'gap-1')
@@ -25,4 +25,30 @@ const header = new CreateElement('header')
         }),
     ]);
 
+// const main = new CreateElement('main').setClassNames('container').content([
+//     new CreateElement('pill-element')
+//         .setProp({
+//             size: 'lg',
+//             rounding: 'md',
+//             variant: 'svelte',
+//         })
+//         .content([
+//             new CreateElement('colored-dot').setProp({
+//                 color: 'vue',
+//             }),
+//             new CreateElement('text-element').setProp({
+//                 text: 'test',
+//             }),
+//         ]),
+// ]);
+
+const main = new CreateElement('main').setClassNames('container').content([
+    new CreateElement('branch-pill').setProp({
+        variant: 'vue',
+        text: 'test',
+    }),
+]);
+
 document.body.appendChild(header.elementNode);
+
+document.body.appendChild(main.elementNode);

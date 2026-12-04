@@ -19,7 +19,16 @@ export const CSS_ROOT_VARIABLES = {
     '--text-color-primary': '#e1e5eb',
     '--text-color-secondary': '#7f8793',
     '--border-color-primary': '#292e36',
-};
+} as const;
 
 export const COMMON_VARIANTS = ['primary', 'secondary'] as const;
 export const COMMON_SIZES = ['xl', 'lg', 'md', 'sm', 'xs', 'xxs'] as const;
+export const BRANDED_COLORS_NAMES = Object.keys(CSS_ROOT_VARIABLES).reduce<string[]>((acc, key) => {
+    if (key.startsWith('--brand-color-')) {
+        let parsed = key.replace('--brand-color-', '');
+
+        acc.push(parsed);
+    }
+
+    return acc;
+}, []);

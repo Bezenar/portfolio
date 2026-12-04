@@ -1,5 +1,4 @@
 import TypeGuard from '@portfolio/utilities/TypeGuard';
-import type { T_AttributeChangeHandler } from '../../types';
 
 /**
  * @description Creates a base class with observed and additional readable attributes.
@@ -12,7 +11,12 @@ import type { T_AttributeChangeHandler } from '../../types';
  *
  * @example
  * class TextElement extends BaseComponent({ observed: ['text'], notObserved: ['as'] }) {
- *     protected attributeHandlers = new Map<'text', T_AttributeChangeHandler>();
+ *     attributeChangedCallback(_name: 'text', _previous: string | null, next: string | null) {
+ *         this.textContent = next;
+ *     }
+ *     connectedCallback() {
+ *         this.textContent = this.getProps().text;
+ *     }
  * }
  */
 export default function BaseComponent<
@@ -39,23 +43,21 @@ export default function BaseComponent<
         /** @description All attribute names read by getProps. */
         private readonly allAttributes = allAttributes;
 
-        /** @description Maps observed attribute names to their change handlers. */
-        protected abstract attributeHandlers: ReadonlyMap<O[number], T_AttributeChangeHandler>;
-
         /**
-         * @description Dispatches an attribute change to its handler.
+         * @description Handles changes to observed attributes in a subclass.
          *
          * @param name - The changed attribute name.
          * @param previous - The previous attribute value.
          * @param next - The new attribute value.
          */
-        attributeChangedCallback(
+        abstract attributeChangedCallback(
             name: O[number],
             previous: string | null,
             next: string | null,
-        ): void {
-            this.attributeHandlers.get(name)?.(next, previous);
-        }
+        ): void;
+
+        /** @description Initializes the component when it is connected to the document. */
+        abstract connectedCallback(): void;
 
         /**
          * @description Reads the current values of allAttributes, including unobserved attributes.

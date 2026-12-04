@@ -1,55 +1,47 @@
-import type { T_AttributeChangeHandler } from '../../../types';
 import BaseComponent from '@utils/BaseComponent';
-import ModifierUtils from '@utils/ModifierUtils';
 
 const OBSERVED_ATTRIBUTES = ['text', 'size', 'variant', 'bold'] as const;
-const notObserved = ['as'] as const;
+const NOT_OBSERVED = ['as'] as const;
 
 export default class TextElement extends BaseComponent({
     observed: OBSERVED_ATTRIBUTES,
-    notObserved: notObserved,
+    notObserved: NOT_OBSERVED,
 }) {
-    private modifierUtils: ModifierUtils | undefined;
+    attributeChangedCallback(
+        name: (typeof OBSERVED_ATTRIBUTES)[number],
+        previous: string | null,
+        next: string | null,
+    ) {
+        const element = this.firstElementChild;
 
-    protected attributeHandlers = new Map<
-        (typeof OBSERVED_ATTRIBUTES)[number],
-        T_AttributeChangeHandler
-    >([
-        [
-            'text',
-            (next) => {
-                if (this.firstElementChild) this.firstElementChild.textContent = next;
-            },
-        ],
-        [
-            'size',
-            (next, previous) => {
-                this.modifierUtils?.updateModifierClass(
-                    `text--${next ?? 'md'}`,
-                    `text--${previous ?? 'md'}`,
-                );
-            },
-        ],
-        [
-            'variant',
-            (next, previous) => {
-                this.modifierUtils?.updateModifierClass(
-                    `text--${next ?? 'primary'}`,
-                    `text--${previous ?? 'primary'}`,
-                );
-            },
-        ],
-        [
-            'bold',
-            (next) => {
-                this.modifierUtils?.updateBooleanClasses(
-                    next === 'true',
-                    'text--bold',
-                    'text--regular',
-                );
-            },
-        ],
-    ]);
+        if (!element) return;
+
+        switch (name) {
+            case 'text': {
+                element.textContent = next;
+
+                break;
+            }
+            case 'size': {
+                element.classList.remove(`text--${previous ?? 'md'}`);
+                element.classList.add(`text--${next ?? 'md'}`);
+
+                break;
+            }
+            case 'variant': {
+                element.classList.remove(`text--${previous ?? 'primary'}`);
+                element.classList.add(`text--${next ?? 'primary'}`);
+
+                break;
+            }
+            case 'bold': {
+                element.classList.remove(`text--${previous === 'true' ? 'bold' : 'regular'}`);
+                element.classList.add(`text--${next === 'true' ? 'bold' : 'regular'}`);
+
+                break;
+            }
+        }
+    }
 
     connectedCallback() {
         const { as, text, size, variant, bold } = this.getProps();
@@ -57,10 +49,11 @@ export default class TextElement extends BaseComponent({
         const element = document.createElement(as ?? 'p');
         element.textContent = text ?? '';
 
-        this.modifierUtils = new ModifierUtils(element);
-        this.modifierUtils.updateModifierClass(`text--${size ?? 'md'}`);
-        this.modifierUtils.updateModifierClass(`text--${variant ?? 'primary'}`);
-        this.modifierUtils.updateBooleanClasses(bold === 'true', 'text--bold', 'text--regular');
+        element.classList.add(
+            `text--${size ?? 'md'}`,
+            `text--${variant ?? 'primary'}`,
+            `text--${bold === 'true' ? 'bold' : 'regular'}`,
+        );
 
         this.innerHTML = '';
         this.appendChild(element);
