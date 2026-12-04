@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, expectTypeOf, it, vi } from 'vitest';
 import type { T_AttributeChangeHandler } from '../../types';
-import BaseComponent from './index';
+import BaseComponent from '@utils/BaseComponent';
 
 const handleText = vi.fn((_next: string | null, _previous?: string | null) => {});
 const handlers: ReadonlyMap<'text' | 'other', T_AttributeChangeHandler> = new Map([

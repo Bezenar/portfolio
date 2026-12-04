@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import SelectorsRegister from './index';
+import SelectorsRegister from '@registers/SelectorsRegister';
 
 afterEach(() => {
     document.head.querySelectorAll('style').forEach((style) => style.remove());

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import ModifierUtils from './index';
+import ModifierUtils from '@utils/ModifierUtils';
 
 describe('updateModifierClass', () => {
     it.each([

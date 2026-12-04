@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import TextElement from './index';
-import type { T_AttributeChangeHandler } from '../../types';
-import BaseComponent from '../../utils/BaseComponent';
+import TextElement from '@atoms/Text';
+import type { T_AttributeChangeHandler } from '../../../types';
+import BaseComponent from '@utils/BaseComponent';
 
 const attributes = ['text', 'size'] as const;
 

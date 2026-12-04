@@ -32,6 +32,23 @@ export default defineConfig({
                 },
             },
             {
+                resolve: {
+                    alias: {
+                        '@atoms': fileURLToPath(
+                            new URL('./shell-ui/src/components/atoms', import.meta.url),
+                        ),
+                        '@molecules': fileURLToPath(
+                            new URL('./shell-ui/src/components/molecules', import.meta.url),
+                        ),
+                        '@constants': fileURLToPath(
+                            new URL('./shell-ui/src/constants.ts', import.meta.url),
+                        ),
+                        '@registers': fileURLToPath(
+                            new URL('./shell-ui/src/registers', import.meta.url),
+                        ),
+                        '@utils': fileURLToPath(new URL('./shell-ui/src/utils', import.meta.url)),
+                    },
+                },
                 test: {
                     name: 'ui',
                     environment: 'jsdom',

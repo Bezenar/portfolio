@@ -1,4 +1,9 @@
-import ComponentRegister from './registers/ComponentRegister';
-import TextElement from './components/Text';
+import ComponentRegister from '@registers/ComponentRegister';
+import TextElement from '@atoms/Text';
+import PillElement from '@atoms/Pill';
+import ColoredDotElement from '@atoms/ColoredDot';
 
-new ComponentRegister().registerComponent('text-element', TextElement);
+new ComponentRegister()
+    .registerComponent('text-element', TextElement)
+    .registerComponent('pill-element', PillElement)
+    .registerComponent('colored-dot', ColoredDotElement);

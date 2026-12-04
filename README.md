@@ -75,7 +75,7 @@ switch ports if one is occupied.
 ## Creating shell components
 
 Shell components are custom elements. For a working example, see
-[`TextElement`](./shell-ui/src/components/Text/index.ts). To create another
+[`TextElement`](./shell-ui/src/components/atoms/Text/index.ts). To create another
 component:
 
 1. Pass the observed attributes and any additional attributes to the
@@ -88,12 +88,12 @@ component:
    [`cmpRegistry.ts`](./shell-ui/src/cmpRegistry.ts). The shell imports this
    registry from its entry point.
 
-For example, create `shell-ui/src/components/Example/index.ts`:
+For example, create `shell-ui/src/components/atoms/Example/index.ts`:
 
 ```ts
-import type { T_AttributeChangeHandler } from '../../types';
-import BaseComponent from '../../utils/BaseComponent';
-import ModifierUtils from '../../utils/ModifierUtils';
+import type { T_AttributeChangeHandler } from '../../../types';
+import BaseComponent from '@utils/BaseComponent';
+import ModifierUtils from '@utils/ModifierUtils';
 
 const OBSERVED_ATTRIBUTES = ['label', 'size', 'emphasized'] as const;
 
@@ -152,17 +152,26 @@ export default class ExampleElement extends BaseComponent({
 }
 ```
 
-Add it to `shell-ui/src/cmpRegistry.ts`, keeping the existing text component:
+Add it to `shell-ui/src/cmpRegistry.ts`, keeping the existing registrations:
 
 ```ts
-import ComponentRegister from './registers/ComponentRegister';
-import TextElement from './components/Text';
-import ExampleElement from './components/Example';
+import ComponentRegister from '@registers/ComponentRegister';
+import TextElement from '@atoms/Text';
+import PillElement from '@atoms/Pill';
+import ColoredDotElement from '@atoms/ColoredDot';
+import ExampleElement from '@atoms/Example';
 
 new ComponentRegister()
     .registerComponent('text-element', TextElement)
+    .registerComponent('pill-element', PillElement)
+    .registerComponent('colored-dot', ColoredDotElement)
     .registerComponent('example-element', ExampleElement);
 ```
+
+Shell imports can use `@atoms`, `@molecules`, `@constants`, `@registers`, and
+`@utils`. Keep their mappings aligned in the shell's Vite and TypeScript
+configuration and in the UI project of `vitest.config.ts`. The `@molecules`
+directory is reserved and must be created before adding imports from it.
 
 For TypeScript to infer the component type from `document.createElement`,
 extend `HTMLElementTagNameMap` in the component module:

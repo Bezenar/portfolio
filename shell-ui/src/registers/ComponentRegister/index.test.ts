@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, expectTypeOf, it } from 'vitest';
-import type TextElement from '../../components/Text';
-import ComponentRegister from './index';
+import type TextElement from '@atoms/Text';
+import ComponentRegister from '@registers/ComponentRegister';
 import '../../cmpRegistry';
 
 afterEach(() => {

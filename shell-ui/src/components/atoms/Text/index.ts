@@ -1,6 +1,6 @@
-import type { T_AttributeChangeHandler } from '../../types';
-import BaseComponent from '../../utils/BaseComponent';
-import ModifierUtils from '../../utils/ModifierUtils';
+import type { T_AttributeChangeHandler } from '../../../types';
+import BaseComponent from '@utils/BaseComponent';
+import ModifierUtils from '@utils/ModifierUtils';
 
 const OBSERVED_ATTRIBUTES = ['text', 'size', 'variant', 'bold'] as const;
 const notObserved = ['as'] as const;

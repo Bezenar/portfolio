@@ -1,5 +1,5 @@
-import { CSS_ROOT_VARIABLES, COMMON_SIZES, COMMON_VARIANTS } from './constants';
-import SelectorsRegister, { type T_SingleArg } from './registers/SelectorsRegister';
+import { CSS_ROOT_VARIABLES, COMMON_SIZES, COMMON_VARIANTS } from '@constants';
+import SelectorsRegister, { type T_SingleArg } from '@registers/SelectorsRegister';
 
 new SelectorsRegister()
     .registerImport(
@@ -21,7 +21,7 @@ new SelectorsRegister()
         margin: '0 auto',
     })
     .addSelectors('.header', {
-        'padding-top': '60px',
+        padding: '60px 0 40px',
     })
     .addSelectors(
         ...COMMON_VARIANTS.map<T_SingleArg>((variant) => [

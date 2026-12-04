@@ -10,6 +10,13 @@
 
         /* Bundler mode */
         "moduleResolution": "bundler",
+        "paths": {
+            "@atoms/*": ["./src/components/atoms/*"],
+            "@molecules/*": ["./src/components/molecules/*"],
+            "@constants": ["./src/constants.ts"],
+            "@registers/*": ["./src/registers/*"],
+            "@utils/*": ["./src/utils/*"]
+        },
         "allowImportingTsExtensions": true,
         "verbatimModuleSyntax": true,
         "moduleDetection": "force",

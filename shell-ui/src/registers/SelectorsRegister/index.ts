@@ -38,7 +38,6 @@ export default class SelectorsRegister {
      */
     constructor() {
         this.styleTag = document.createElement('style');
-        this.styleTag.type = 'text/css';
         document.head.appendChild(this.styleTag);
 
         return this;
@@ -71,7 +70,7 @@ export default class SelectorsRegister {
             return true;
         });
 
-        if (variables.length > 0 && newVariables.length === 0) return this;
+        if (variables.length && newVariables.length === 0) return this;
 
         const declarations = newVariables.map(([name, value]) => `${name}: ${value}; `).join('');
         this.styleTag.textContent += `:root { ${declarations}}`;

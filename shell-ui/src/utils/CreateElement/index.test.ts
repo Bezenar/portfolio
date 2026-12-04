@@ -1,6 +1,6 @@
 import { describe, expect, expectTypeOf, it, vi } from 'vitest';
-import type TextElement from '../../components/Text';
-import CreateElement from './index';
+import type TextElement from '@atoms/Text';
+import CreateElement from '@utils/CreateElement';
 
 describe('CreateElement', () => {
     it('sets an attribute by name and value', () => {
